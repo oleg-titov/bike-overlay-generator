@@ -11,6 +11,7 @@ import sys
 
 project_root = os.path.abspath(os.path.join(SPECPATH, ".."))
 frontend_src = os.path.join(project_root, "frontend")
+app_version = os.environ.get("APP_VERSION", "0.2.0").lstrip("v") or "0.2.0"
 
 block_cipher = None
 
@@ -78,7 +79,7 @@ if sys.platform == "darwin":
         bundle_identifier="com.overlaygenerator.app",
         info_plist={
             "CFBundleDisplayName": "Bike Overlay Generator",
-            "CFBundleShortVersionString": "0.2.0",
+            "CFBundleShortVersionString": app_version,
             "NSHighResolutionCapable": True,
         },
     )
