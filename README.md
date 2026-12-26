@@ -1,4 +1,4 @@
-# Bike Overlay Generator — Desktop App (Beta 0.2)
+# Bike Overlay Generator 0.2.0
 
 <p align="center">
   <a href="#english">🇬🇧 English</a> | <a href="#russian">🇷🇺 Русский</a>

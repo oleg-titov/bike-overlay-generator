@@ -5,7 +5,8 @@ import sys
 import platform
 import subprocess
 
-APP_TITLE = "Bike Overlay Generator"
+APP_VERSION = "0.2.0"
+APP_TITLE = f"Bike Overlay Generator {APP_VERSION}"
 IMAGE_EXTS = (".png",)
 
 IS_WINDOWS = sys.platform == "win32"
