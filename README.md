@@ -11,6 +11,22 @@
 
 A unified cross-platform desktop application (`pywebview` + local HTTP server + `ffmpeg`) that generates **transparent telemetry overlays** from `.fit` and `.gpx` activity files and streams frames directly into a single video file — no intermediate ZIP archives or thousands of loose PNGs required.
 
+### Download
+
+| Platform | Direct Download (Latest Release) |
+|---|---|
+| **macOS** (`.app`) | [Bike-Overlay-Generator-macOS.zip](https://github.com/oleg-titov/Bike-overlay-generator/releases/latest/download/Bike-Overlay-Generator-macOS.zip) |
+| **Windows** (`.exe`) | [Bike-Overlay-Generator-Windows.zip](https://github.com/oleg-titov/Bike-overlay-generator/releases/latest/download/Bike-Overlay-Generator-Windows.zip) |
+
+All releases: [Latest Release on GitHub](https://github.com/oleg-titov/Bike-overlay-generator/releases/latest)
+
+> **Notice — Unsigned App:**
+> - **macOS (Gatekeeper):** On first launch macOS may block the app because it is not code-signed. Right-click the app → **Open** (or allow it in *System Settings → Privacy & Security → Open Anyway*). Alternatively, remove the quarantine attribute in Terminal:
+>   ```bash
+>   xattr -cr "/Applications/OverlayGenerator.app"
+>   ```
+> - **Windows (SmartScreen):** On first launch Windows Defender SmartScreen may warn about an unknown publisher. Click **More info** → **Run anyway**.
+
 ### Output Formats
 
 | Format | Container | Codec | Transparency | Notes |
@@ -79,6 +95,22 @@ python3 -m PyInstaller --clean --noconfirm build/OverlayGenerator.spec
 ## 🇷🇺 Русский
 
 Единое кроссплатформенное десктопное приложение (`pywebview` + локальный HTTP-сервер + `ffmpeg`) для генерации **прозрачных телеметрических оверлеев** из файлов `.fit` и `.gpx` с потоковым экспортом напрямую в видеофайл — без промежуточных ZIP-архивов и тысяч отдельных PNG.
+
+### Скачать
+
+| Платформа | Прямая ссылка (последний релиз) |
+|---|---|
+| **macOS** (`.app`) | [Bike-Overlay-Generator-macOS.zip](https://github.com/oleg-titov/Bike-overlay-generator/releases/latest/download/Bike-Overlay-Generator-macOS.zip) |
+| **Windows** (`.exe`) | [Bike-Overlay-Generator-Windows.zip](https://github.com/oleg-titov/Bike-overlay-generator/releases/latest/download/Bike-Overlay-Generator-Windows.zip) |
+
+Все релизы: [Последний релиз на GitHub](https://github.com/oleg-titov/Bike-overlay-generator/releases/latest)
+
+> **Важно — приложение не имеет цифровой подписи (Unsigned App):**
+> - **macOS (Gatekeeper):** при первом запуске система может заблокировать приложение. Кликните по нему правой кнопкой мыши → **«Открыть»** (либо разрешите запуск в *Системные настройки → Конфиденциальность и безопасность → Всё равно открыть*). Альтернатива через Терминал:
+>   ```bash
+>   xattr -cr "/Applications/OverlayGenerator.app"
+>   ```
+> - **Windows (SmartScreen):** при первом запуске Windows Defender SmartScreen может показать предупреждение о неизвестном издателе. Нажмите **«Подробнее» (More info)** → **«Выполнить в любом случае» (Run anyway)**.
 
 ### Поддерживаемые форматы
 
