@@ -1,0 +1,20 @@
+# Legacy backups (not part of the new desktop app)
+Overlay_Generator_Betta_0.2.html
+png2mov_converter.py
+Run_Converter.command
+
+# Local test files
+Track_for_Tests.fit
+
+# System & temporary files
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+*.ffmpeg_log.txt
+
+# Build artifacts & local ffmpeg binary
+dist/
+ffmpeg/
+build/*
+!build/*.spec

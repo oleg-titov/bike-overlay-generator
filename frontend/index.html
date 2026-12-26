@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Bike Overlay Generator (Betta 0.2)</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+
+  <h2>Bike Overlay Generator <small style="font-size:12px; color:#00f0ff;">Betta 0.2</small></h2>
+  
+  <div class="controls">
+    <div class="control-group">
+      <label class="btn btn-file">
+        <span id="txtUploadBtn">Загрузить .gpx / .fit</span>
+        <input type="file" id="fileInput" accept=".gpx,.fit">
+      </label>
+      <span class="drag-hint" id="dragHintText">Перетащите .gpx / .fit файл сюда</span>
+    </div>
+
+    <div class="control-group">
+      <button class="btn" id="savePresetBtn" type="button" style="background:#3a3a4c;"><span id="txtSavePresetBtn">Сохранить пресет</span></button>
+      <label class="btn btn-file" style="background:#3a3a4c;">
+        <span id="txtLoadPresetBtn">Загрузить пресет</span>
+        <input type="file" id="presetFileInput" accept=".json">
+      </label>
+    </div>
+
+    <div class="control-group">
+      <label for="resPreset" id="txtResLabel">Разрешение:</label>
+      <select id="resPreset">
+        <option value="1920x1080">1080p (1920x1080)</option>
+        <option value="3840x2160">4K (3840x2160)</option>
+        <option value="1280x720" selected>720p (1280x720)</option>
+        <option value="1080x1920">Vertical (1080x1920)</option>
+        <option value="custom" id="optCustom">Своё...</option>
+      </select>
+      <span class="control-inline res-dims">
+        <input type="number" id="resWidth" value="1280">
+        <span>×</span>
+        <input type="number" id="resHeight" value="720">
+      </span>
+    </div>
+
+    <div class="control-group">
+      <span class="control-inline">
+        <label for="speedSelect" id="txtSpeedLabel">Скорость:</label>
+        <select id="speedSelect">
+          <option value="1">1x</option>
+          <option value="2">2x</option>
+          <option value="5">5x</option>
+          <option value="10">10x</option>
+          <option value="20">20x</option>
+          <option value="50">50x</option>
+          <option value="100">100x</option>
+        </select>
+      </span>
+    </div>
+
+    <div class="control-group">
+      <span id="styleSwitcher" class="control-inline" style="display:none;">
+        <label for="styleSelect" id="txtStyleLabel">Стиль:</label>
+        <select id="styleSelect"></select>
+      </span>
+      <span class="control-inline">
+        <label for="langSelect">🌐</label>
+        <select id="langSelect">
+          <option value="ru" selected>RU</option>
+          <option value="en">EN</option>
+          <option value="de">DE</option>
+          <option value="ua">UA</option>
+        </select>
+      </span>
+    </div>
+
+    <div class="control-group">
+      <button class="btn btn-action" id="startBtn" disabled>Старт / Пауза</button>
+      <button class="btn btn-zip" id="exportPngBtn" disabled>Скачать ZIP с PNG</button>
+      <span class="status" id="statusText">Выберите файл...</span>
+    </div>
+  </div>
+
+  <div class="scrubber-container" id="scrubberWrapper">
+    <span id="currentTime">00:00</span>
+    <input type="range" id="scrubber" min="0" value="0" step="1" disabled list="lapMarkers">
+    <datalist id="lapMarkers"></datalist>
+    <span id="totalTime">00:00</span>
+  </div>
+
+  <div class="trim-container" id="trimWrapper">
+    <span id="txtTrimTitle">Отрезок записи:</span>
+    <span class="control-inline">
+      <label for="trimStartNum" id="txtTrimStartLabel">От (%):</label>
+      <input type="range" id="trimStartRange" min="0" max="100" value="0" disabled>
+      <input type="number" id="trimStartNum" min="0" max="99" value="0" disabled>
+    </span>
+    <span class="control-inline">
+      <label for="trimEndNum" id="txtTrimEndLabel">До (%):</label>
+      <input type="range" id="trimEndRange" min="0" max="100" value="100" disabled>
+      <input type="number" id="trimEndNum" min="1" max="100" value="100" disabled>
+    </span>
+  </div>
+
+  <div class="export-panel" id="exportPanel">
+    <div class="control-group">
+      <label for="exportFormatSelect" id="lblExportFormat">Формат:</label>
+      <select id="exportFormatSelect">
+        <option value="prores_4444" id="optFmtProres" selected>ProRes 4444 (.mov, alpha)</option>
+        <option value="qtrle" id="optFmtQtrle">QuickTime Animation / qtrle (.mov, alpha)</option>
+        <option value="h264_mp4" id="optFmtH264">H.264 (.mp4, без alpha)</option>
+        <option value="zip_png" id="optFmtZip">ZIP с PNG (браузер)</option>
+      </select>
+      <span class="control-inline" id="exportBgWrap" style="display:none;">
+        <label for="exportBgColor" id="lblExportBg">Фон:</label>
+        <input type="color" id="exportBgColor" value="#000000">
+      </span>
+    </div>
+
+    <div class="control-group">
+      <label for="exportFpsInput">FPS:</label>
+      <input type="number" id="exportFpsInput" min="0.1" max="120" step="1" value="1">
+      <span class="fps-presets">
+        <button class="btn-sort" type="button" data-fps-preset="1">1</button>
+        <button class="btn-sort" type="button" data-fps-preset="24">24</button>
+        <button class="btn-sort" type="button" data-fps-preset="25">25</button>
+        <button class="btn-sort" type="button" data-fps-preset="30">30</button>
+        <button class="btn-sort" type="button" data-fps-preset="60">60</button>
+      </span>
+    </div>
+
+    <div class="control-group ffmpeg-group">
+      <span id="ffmpegStatusText" class="ffmpeg-status">Проверка ffmpeg...</span>
+      <button class="btn btn-file" id="downloadFfmpegBtn" type="button" style="display:none;">Скачать ffmpeg</button>
+      <button class="btn" id="convertFolderBtn" type="button" style="display:none; background:#3a3a4c;">Папка PNG → видео</button>
+    </div>
+  </div>
+
+  <div class="progress-wrap" id="progressWrap" style="display:none;">
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBarFill"></div></div>
+    <span id="progressText">0%</span>
+    <button class="btn btn-sort" id="cancelExportBtn" type="button"><span id="txtCancelExportBtn">Отмена</span></button>
+  </div>
+
+  <div class="main-workspace">
+    <!-- ПАНЕЛЬ МЕТРИК СЛЕВА -->
+    <div class="settings-column">
+      
+      <div class="settings-section" data-style="default">
+        <h4 id="secMetricsTitle">Метрики и Оформление</h4>
+        <div class="setting-row">
+          <label for="showMetricBg" id="lblShowMetricBg">Фон метрик</label>
+          <input type="checkbox" id="showMetricBg" checked>
+        </div>
+        <div class="setting-row">
+          <label for="metricBgOpacityRange" id="lblMetricOpacity">Прозрачность (%):</label>
+          <input type="range" id="metricBgOpacityRange" min="0" max="100" value="60">
+          <input type="number" id="metricBgOpacityNum" min="0" max="100" value="60">
+        </div>
+        <div class="setting-row">
+          <label for="metricsScaleRange" id="lblMetricScale">Размер метрик:</label>
+          <input type="range" id="metricsScaleRange" min="0.5" max="2" step="0.05" value="1">
+          <input type="number" id="metricsScaleNum" min="0.5" max="2" step="0.05" value="1">
+        </div>
+        <div class="setting-row">
+          <label for="distanceFormatSelect" id="lblDistFormat">Формат дистанции:</label>
+          <select id="distanceFormatSelect">
+            <option value="current" selected id="optDistCurrent">Расстояние</option>
+            <option value="total" id="optDistTotal">Расстояние / Общее</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="timerSubseconds" id="lblSubseconds">Доли секунд:</label>
+          <select id="timerSubseconds">
+            <option value="0" selected id="optSubNone">Нет (.sec)</option>
+            <option value="1" id="optSub1">1 знак (.0)</option>
+            <option value="2" id="optSub2">2 знака (.00)</option>
+            <option value="3" id="optSub3">3 знака (.000)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="settings-section" data-style="*">
+        <h4 id="secSharedTitle">Общие настройки</h4>
+        <div class="setting-row">
+          <label for="hrZonesEnabled" id="lblHrZones">Цвет пульса по зонам</label>
+          <input type="checkbox" id="hrZonesEnabled">
+        </div>
+
+        <!-- ДИНАМИЧЕСКИЙ БЛОК ПУЛЬСОВЫХ ЗОН -->
+        <div id="hrZonesBlock" style="display: none;">
+          <div class="setting-row" style="margin-top: 4px;">
+            <label for="maxHrInput" id="lblMaxHr">Макс. пульс:</label>
+            <input type="number" id="maxHrInput" min="100" max="240" value="190">
+          </div>
+          <div class="hr-zones-container">
+            <div class="hr-zone-row">
+              <span class="hr-zone-label"><span class="hr-zone-color-dot" style="background:#00bcd4;"></span> Z1 (&lt;):</span>
+              <input type="number" id="z1MaxInput" value="114">
+            </div>
+            <div class="hr-zone-row">
+              <span class="hr-zone-label"><span class="hr-zone-color-dot" style="background:#4caf50;"></span> Z2 (&lt;):</span>
+              <input type="number" id="z2MaxInput" value="133">
+            </div>
+            <div class="hr-zone-row">
+              <span class="hr-zone-label"><span class="hr-zone-color-dot" style="background:#ffeb3b;"></span> Z3 (&lt;):</span>
+              <input type="number" id="z3MaxInput" value="152">
+            </div>
+            <div class="hr-zone-row">
+              <span class="hr-zone-label"><span class="hr-zone-color-dot" style="background:#ff9800;"></span> Z4 (&lt;):</span>
+              <input type="number" id="z4MaxInput" value="171">
+            </div>
+            <div class="hr-zone-row">
+              <span class="hr-zone-label"><span class="hr-zone-color-dot" style="background:#f44336;"></span> Z5 (&ge;):</span>
+              <span style="font-size:11px; color:#aaa;" id="z5Label">171+</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-row" style="margin-top: 4px;">
+          <label for="includePauses" id="lblIncludePauses">Учитывать паузы в записи</label>
+          <input type="checkbox" id="includePauses">
+        </div>
+      </div>
+
+      <div class="settings-section" data-style="garmin1050" style="display:none;">
+        <h4 id="secGCardsTitle">Garmin: карточки метрик</h4>
+        <div class="setting-row">
+          <label for="gShowSpeed" id="lblGSpeed">Скорость</label>
+          <span class="g-ctl"><input type="color" id="gSpeedColor" value="#00d9ff"><input type="checkbox" id="gShowSpeed" checked></span>
+        </div>
+        <div class="setting-row">
+          <label for="gShowPower" id="lblGPower">Мощность</label>
+          <span class="g-ctl"><input type="color" id="gPowerColor" value="#ff9800"><input type="checkbox" id="gShowPower" checked></span>
+        </div>
+        <div class="setting-row">
+          <label for="gShowHr" id="lblGHr">Пульс</label>
+          <span class="g-ctl"><input type="color" id="gHrColor" value="#ff5f5f"><input type="checkbox" id="gShowHr" checked></span>
+        </div>
+        <div class="setting-row">
+          <label for="gShowCadence" id="lblGCadence">Каденс</label>
+          <span class="g-ctl"><input type="color" id="gCadenceColor" value="#37e992"><input type="checkbox" id="gShowCadence" checked></span>
+        </div>
+        <div class="setting-row">
+          <label for="gShowGear" id="lblGGear">Передачи (текст)</label>
+          <input type="checkbox" id="gShowGear">
+        </div>
+        <div class="setting-row">
+          <label for="gShowTimer" id="lblGTimer">Таймер</label>
+          <input type="checkbox" id="gShowTimer">
+        </div>
+        <div class="setting-row">
+          <label for="gShowDistance" id="lblGDistance">Дистанция</label>
+          <span class="g-ctl"><input type="color" id="gDistanceColor" value="#33ffaa"><input type="checkbox" id="gShowDistance"></span>
+        </div>
+        <div class="setting-row">
+          <label for="gShowMoving" id="lblGMoving">Время в движении</label>
+          <input type="checkbox" id="gShowMoving">
+        </div>
+        <div class="setting-row">
+          <label for="gShowTimeOfDay" id="lblGTimeOfDay">Время суток</label>
+          <input type="checkbox" id="gShowTimeOfDay">
+        </div>
+        <div class="setting-row">
+          <label for="gShowAltitude" id="lblGAltitude">Высота</label>
+          <span class="g-ctl"><input type="color" id="gAltitudeColor" value="#7bd3ea"><input type="checkbox" id="gShowAltitude"></span>
+        </div>
+        <div class="setting-row">
+          <label for="gShowAscent" id="lblGAscent">Набор высоты</label>
+          <span class="g-ctl"><input type="color" id="gAscentColor" value="#a29bfe"><input type="checkbox" id="gShowAscent"></span>
+        </div>
+        <div class="setting-row">
+          <label for="gShowGrade" id="lblGGrade">Уклон</label>
+          <input type="checkbox" id="gShowGrade">
+        </div>
+        <div class="setting-row">
+          <label for="gMBg" id="lblGMBg">Фон карточек</label>
+          <input type="checkbox" id="gMBg" checked>
+        </div>
+        <div class="setting-row">
+          <label for="gMOpacityRange" id="lblGMOpacity">Прозрачность (%):</label>
+          <input type="range" id="gMOpacityRange" min="0" max="100" value="60">
+          <input type="number" id="gMOpacityNum" min="0" max="100" value="60">
+        </div>
+        <div class="setting-row">
+          <label for="gMScaleRange" id="lblGMScale">Размер:</label>
+          <input type="range" id="gMScaleRange" min="0.5" max="3" step="0.05" value="1">
+          <input type="number" id="gMScaleNum" min="0.5" max="3" step="0.05" value="1">
+        </div>
+        <div class="setting-row" style="font-size:11px; color:#777;">
+          <span id="gSnapHint">Карточки перетаскиваются по сетке 10 px и к краям соседних; размер меняется за края и углы; с зажатым Alt — без примагничивания</span>
+        </div>
+        <div class="setting-row">
+          <button class="btn" id="gResetLayout" type="button" style="background:#3a3a4c;"><span id="txtGResetLayout">Сбросить позиции и размеры</span></button>
+        </div>
+      </div>
+
+      <div class="settings-section" data-style="garmin1050" style="display:none;">
+        <h4 id="secGGearTitle">Garmin: передачи</h4>
+        <div class="setting-row">
+          <label for="gShowGearViz" id="lblGGearViz">Показывать блок</label>
+          <span class="g-ctl"><input type="color" id="gGearColor" value="#c77dff"><input type="checkbox" id="gShowGearViz" checked></span>
+        </div>
+        <div class="setting-row">
+          <label for="gGearChain" id="lblGGearChain">Звёзды (зубья):</label>
+          <input type="text" id="gGearChain" placeholder="46, 33" style="width:150px;">
+        </div>
+        <div class="setting-row">
+          <label for="gGearCogs" id="lblGGearCogs">Кассета (зубья):</label>
+          <input type="text" id="gGearCogs" placeholder="30, 27, ..., 10" style="width:150px;">
+        </div>
+        <div class="setting-row" style="font-size:11px; color:#777;">
+          <span id="gGearHint">Зубья можно вводить в любом порядке. Пустое поле — набор берётся из данных заезда (только то, что реально включалось). Заполните оба поля, чтобы всегда видеть полную трансмиссию</span>
+        </div>
+      </div>
+
+      <div class="settings-section" data-style="garmin1050" style="display:none;">
+        <h4 id="secGMapTitle">Garmin: карта</h4>
+        <div class="setting-row">
+          <label for="gShowMap" id="lblGMapShow">Показывать карту</label>
+          <input type="checkbox" id="gShowMap" checked>
+        </div>
+        <div class="setting-row">
+          <label for="gMapTrackColor" id="lblGMapTrackColor">Цвет пройденного пути:</label>
+          <input type="color" id="gMapTrackColor" value="#00d9ff">
+        </div>
+        <div class="setting-row">
+          <label for="gMapMarkerColor" id="lblGMapMarkerColor">Цвет маркера:</label>
+          <input type="color" id="gMapMarkerColor" value="#ff5678">
+        </div>
+        <div class="setting-row">
+          <label for="gMapBg" id="lblGMapBg">Фон карты</label>
+          <input type="checkbox" id="gMapBg">
+        </div>
+        <div class="setting-row">
+          <label for="gMapOpacityRange" id="lblGMapOpacity">Прозрачность (%):</label>
+          <input type="range" id="gMapOpacityRange" min="0" max="100" value="60">
+          <input type="number" id="gMapOpacityNum" min="0" max="100" value="60">
+        </div>
+        <div class="setting-row">
+          <label for="gMapScaleRange" id="lblGMapScale">Размер:</label>
+          <input type="range" id="gMapScaleRange" min="0.5" max="3" step="0.05" value="1">
+          <input type="number" id="gMapScaleNum" min="0.5" max="3" step="0.05" value="1">
+        </div>
+      </div>
+
+      <div class="settings-section" data-style="garmin1050" style="display:none;">
+        <h4 id="secGElevTitle">Garmin: профиль высоты</h4>
+        <div class="setting-row">
+          <label for="gShowElev" id="lblGElevShow">Показывать</label>
+          <input type="checkbox" id="gShowElev" checked>
+        </div>
+        <div class="setting-row">
+          <label for="gElevHideTitle" id="lblGElevHideTitle">Скрыть название</label>
+          <input type="checkbox" id="gElevHideTitle">
+        </div>
+        <div class="setting-row">
+          <label for="gElevAccent" id="lblGElevAccent">Цвет маркера и шкалы:</label>
+          <input type="color" id="gElevAccent" value="#00d9ff">
+        </div>
+        <div class="setting-row">
+          <label for="gElevGrade" id="lblGElevGrade">Уклон</label>
+          <input type="checkbox" id="gElevGrade" checked>
+        </div>
+        <div class="setting-row">
+          <label for="gElevAltitude" id="lblGElevAltitude">Высота</label>
+          <input type="checkbox" id="gElevAltitude" checked>
+        </div>
+        <div class="setting-row">
+          <label for="gElevAscent" id="lblGElevAscent">Набор высоты</label>
+          <input type="checkbox" id="gElevAscent" checked>
+        </div>
+        <div class="setting-row">
+          <label for="gElevMinMax" id="lblGElevMinMax">Мин./макс. высота</label>
+          <input type="checkbox" id="gElevMinMax" checked>
+        </div>
+        <div class="setting-row">
+          <label for="gElevProfile" id="lblGElevProfile">График профиля</label>
+          <input type="checkbox" id="gElevProfile" checked>
+        </div>
+        <div class="setting-row">
+          <label for="gElevDistance" id="lblGElevDistance">Подписи дистанции</label>
+          <input type="checkbox" id="gElevDistance" checked>
+        </div>
+        <div class="setting-row">
+          <label for="gElevProgress" id="lblGElevProgress">Шкала дистанции</label>
+          <input type="checkbox" id="gElevProgress" checked>
+        </div>
+        <div class="setting-row">
+          <label for="gElevBg" id="lblGElevBg">Фон карточки</label>
+          <input type="checkbox" id="gElevBg" checked>
+        </div>
+        <div class="setting-row">
+          <label for="gElevOpacityRange" id="lblGElevOpacity">Прозрачность (%):</label>
+          <input type="range" id="gElevOpacityRange" min="0" max="100" value="60">
+          <input type="number" id="gElevOpacityNum" min="0" max="100" value="60">
+        </div>
+        <div class="setting-row">
+          <label for="gElevScaleRange" id="lblGElevScale">Размер:</label>
+          <input type="range" id="gElevScaleRange" min="0.5" max="3" step="0.05" value="1">
+          <input type="number" id="gElevScaleNum" min="0.5" max="3" step="0.05" value="1">
+        </div>
+      </div>
+
+      <div class="settings-section" data-style="default">
+        <h4 id="secOrderTitle">Состав и Порядок Метрик</h4>
+        <div class="metrics-order-list" id="metricsOrderList"></div>
+      </div>
+
+      <div class="settings-section" data-style="default">
+        <h4 id="secMapTitle">Карта и Трек</h4>
+        <div class="setting-row">
+          <label for="showOverviewTrack" id="lblShowOverviewTrack">Показывать схему</label>
+          <input type="checkbox" id="showOverviewTrack" checked>
+        </div>
+        <div class="setting-row">
+          <label for="showMapBg" id="lblShowMapBg">Фон карты</label>
+          <input type="checkbox" id="showMapBg">
+        </div>
+        <div class="setting-row">
+          <label for="mapBgOpacityRange" id="lblMapOpacity">Прозрачность (%):</label>
+          <input type="range" id="mapBgOpacityRange" min="0" max="100" value="100">
+          <input type="number" id="mapBgOpacityNum" min="0" max="100" value="100">
+        </div>
+        <div class="setting-row">
+          <label for="trackScaleRange" id="lblMapScale">Масштаб карты:</label>
+          <input type="range" id="trackScaleRange" min="0.5" max="2" step="0.05" value="1">
+          <input type="number" id="trackScaleNum" min="0.5" max="2" step="0.05" value="1">
+        </div>
+        
+        <div class="setting-row">
+          <label for="trackColor" id="lblTrackColor">Цвет трека:</label>
+          <div class="color-picker-group">
+            <input type="color" id="trackColor" value="#00f0ff">
+            <div class="color-palette-inline" data-target="trackColor"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section" data-style="default">
+        <h4 id="secElevationTitle">Профиль Высоты</h4>
+        <div class="setting-row">
+          <label for="showElevationChart" id="lblShowElevChart">Показывать график</label>
+          <input type="checkbox" id="showElevationChart" checked>
+        </div>
+        <div class="setting-row">
+          <label for="showElevBg" id="lblShowElevBg">Фон графика</label>
+          <input type="checkbox" id="showElevBg" checked>
+        </div>
+        <div class="setting-row">
+          <label for="elevOpacityRange" id="lblElevOpacity">Прозрачность (%):</label>
+          <input type="range" id="elevOpacityRange" min="0" max="100" value="60">
+          <input type="number" id="elevOpacityNum" min="0" max="100" value="60">
+        </div>
+        <div class="setting-row">
+          <label for="elevDistanceBar" id="lblElevDistanceBar">Полоса дистанции снизу</label>
+          <input type="checkbox" id="elevDistanceBar">
+        </div>
+        <div class="setting-row">
+          <label for="elevScaleRange" id="lblElevScale">Размер графика:</label>
+          <input type="range" id="elevScaleRange" min="0.5" max="2" step="0.05" value="1">
+          <input type="number" id="elevScaleNum" min="0.5" max="2" step="0.05" value="1">
+        </div>
+        <div class="setting-row">
+          <label for="elevMarkerColor" id="lblElevMarkerColor">Цвет маркера:</label>
+          <div class="color-picker-group">
+            <input type="color" id="elevMarkerColor" value="#00f0ff">
+            <div class="color-palette-inline" data-target="elevMarkerColor"></div>
+          </div>
+        </div>
+        <div class="setting-row" style="font-size:11px; color:#777; margin-top:8px;">
+          <span id="dragHintSettings">Карту, график высоты и панель метрик можно перетаскивать мышью прямо на превью</span>
+        </div>
+      </div>
+
+      <div class="settings-section" data-style="default">
+        <h4 id="secSpeedPowerTitle">Скорость и мощность</h4>
+        <div class="setting-row">
+          <label for="spShowSpeed" id="lblSpShowSpeed">Показывать скорость</label>
+          <input type="checkbox" id="spShowSpeed">
+        </div>
+        <div class="setting-row">
+          <label for="spSpeedColor" id="lblSpSpeedColor">Цвет скорости:</label>
+          <div class="color-picker-group">
+            <input type="color" id="spSpeedColor" value="#00f0ff">
+            <div class="color-palette-inline" data-target="spSpeedColor"></div>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label for="spSpeedMax" id="lblSpSpeedMax">Макс. скорость (км/ч):</label>
+          <input type="number" id="spSpeedMax" min="1" max="200" value="80">
+        </div>
+        <div class="setting-row">
+          <label for="spShowPower" id="lblSpShowPower">Показывать мощность</label>
+          <input type="checkbox" id="spShowPower">
+        </div>
+        <div class="setting-row">
+          <label for="spPowerColor" id="lblSpPowerColor">Цвет мощности:</label>
+          <div class="color-picker-group">
+            <input type="color" id="spPowerColor" value="#ffaa00">
+            <div class="color-palette-inline" data-target="spPowerColor"></div>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label for="spPowerMax" id="lblSpPowerMax">Макс. мощность (Вт):</label>
+          <input type="number" id="spPowerMax" min="1" max="2500" value="1000">
+        </div>
+        <div class="setting-row">
+          <label for="spBg" id="lblSpBg">Фон</label>
+          <input type="checkbox" id="spBg" checked>
+        </div>
+        <div class="setting-row">
+          <label for="spOpacityRange" id="lblSpOpacity">Прозрачность (%):</label>
+          <input type="range" id="spOpacityRange" min="0" max="100" value="60">
+          <input type="number" id="spOpacityNum" min="0" max="100" value="60">
+        </div>
+        <div class="setting-row">
+          <label for="spScaleRange" id="lblSpScale">Размер:</label>
+          <input type="range" id="spScaleRange" min="0.5" max="2" step="0.05" value="1">
+          <input type="number" id="spScaleNum" min="0.5" max="2" step="0.05" value="1">
+        </div>
+        <div class="setting-row" style="font-size:11px; color:#777;">
+          <span id="spMaxAutoHint">Макс. скорость/мощность подставляются автоматически из загруженного файла — значения можно изменить вручную</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ПРЕВЬЮ -->
+    <div class="preview-container">
+      <canvas id="overlayCanvas" width="1280" height="720"></canvas>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

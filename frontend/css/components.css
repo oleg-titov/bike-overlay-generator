@@ -1,0 +1,197 @@
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-section h4 {
+  margin: 0;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #00f0ff;
+  border-bottom: 1px solid #444;
+  padding-bottom: 4px;
+}
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  gap: 6px;
+}
+
+.setting-row input[type="checkbox"] {
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+  accent-color: #00f0ff;
+}
+
+.setting-row input[type="color"] {
+  border: none;
+  width: 32px;
+  height: 24px;
+  border-radius: 4px;
+  cursor: pointer;
+  background: none;
+}
+
+.setting-row input[type="range"] {
+  width: 80px;
+}
+
+.hr-zones-container {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #1e1e24;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #3d3d4a;
+  margin-top: 4px;
+}
+
+.hr-zone-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+}
+
+.hr-zone-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: bold;
+}
+
+.hr-zone-color-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.color-picker-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.color-palette-inline {
+  display: flex;
+  gap: 3px;
+}
+
+.color-swatch-sm {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.color-swatch-sm:hover {
+  transform: scale(1.2);
+  border-color: #fff;
+}
+
+.metrics-order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.metric-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #1e1e24;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  border: 1px solid #3d3d4a;
+}
+
+.metric-item-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-sort {
+  background: #3a3a4c;
+  border: none;
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.btn-sort:hover { background: #00f0ff; color: #000; }
+
+.progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: -6px;
+  margin-bottom: 8px;
+  padding: 0 14px;
+  box-sizing: border-box;
+}
+
+.progress-bar-bg {
+  flex: 1;
+  height: 10px;
+  background: #1e1e24;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid #444;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: #17a2b8;
+  transition: width 0.1s linear;
+}
+
+#progressText { font-size: 12px; color: #aaa; min-width: 38px; text-align: right; font-variant-numeric: tabular-nums; }
+#cancelExportBtn { background: #b02a37; border: none; }
+.g-ctl { display: flex; align-items: center; gap: 8px; }
+.g-ctl input[type="color"], .setting-row > input[type="color"] { width: 34px; height: 24px; padding: 0; border: none; background: none; cursor: pointer; }
+
+.export-panel {
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  width: 100%;
+  box-sizing: border-box;
+  justify-content: flex-start;
+}
+
+.export-panel input[type="color"] {
+  width: 34px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.fps-presets {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.ffmpeg-status {
+  font-size: 12px;
+  color: #aaa;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,5 @@
+# Desktop app runtime dependencies
+pywebview>=5.0
+
+# Optional: packaging into a standalone .app / .exe
+# pyinstaller>=6.0
